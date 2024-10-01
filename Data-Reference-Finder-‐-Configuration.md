@@ -2,6 +2,7 @@ To properly work with the Data Reference Finder, you need to create a configurat
 The configuration will tell the tool where to find your data and how it can be parsed. (Note only XML data parsing is supported)
 The config itself is written in Json format.
 
+```
 {
   "DataLocationEntries": [
     {
@@ -77,3 +78,4 @@ The config itself is written in Json format.
   ],
   "DataEditorServerUri": "ws://localhost:9000"
 }
+```
