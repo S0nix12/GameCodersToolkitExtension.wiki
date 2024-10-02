@@ -1,67 +1,74 @@
-To properly work with the Data Reference Finder, you need to create a configuration for it. <br>
-The configuration will tell the tool where to find your data and how it can be parsed. (Note only XML data parsing is supported) <br>
-The config itself is written in Json format.
+# Data Reference Finder Configuration Guide
 
-# Configuration Parts
-## DataLocationEntries
-These define a list of locations in which the data for your project is defined. <br>
-You can use relative paths (relative to your Solution File) or absolute paths.
+To use the **Data Reference Finder** effectively, you need to create a configuration file that specifies where your data is stored and how to parse it.  
+Currently, only **XML data parsing** is supported. The configuration file should be written in **JSON format**.
 
-### Properties
-1. Name - A name to identify your data location entry
-2. Path - Path on to your data files. Can be a relative path to your Solution or an absolute path
-3. ExtensionFilters - A list of file extensions which are relevant data files. Leaving this empty will include all files. Note that actual parsing of data is only supported for XML files
-4. UsedParsingDescriptions - A list of parsing descriptions which are applied to files in this location. Parsing descriptions are defined later in the config
+---
 
-## DataParsingDescriptions
-These are one of the core pieces to get the full benefits of the Data Reference finder. The Parsing Descriptions describe which Data to read from your data files and how to convert them to a generic Data Entry format which is used internally by the extension.<br>
-For this XML XPath is used to extract the data from XML files.<br>
-Data Entries extracted with these descriptions can later be viewed in the Data Explorer and found by what they are referencing.
+## Configuration Structure
 
-### Properties
-1. Name - Name of the parsing description. Used as parameter for the UsedParsingDescriptions field of Data Location Entries
-2. TypeName - Type of Data that is found with this parsing description. If unused the name of the description is also the type
-3. BaseExpression - XPath expression which is meant to return an XML node for every entry of this data in a file. All other XPath expressions are evaluated from this node to extract additional data for your data entry
-4. EntryIdentifierExpression - XPath expression to extract the identifier of this data entry. The identifier can either be a GUID or a string. You can also combine multiple strings into a single identifier. For this Combine multiple outputs using '|'
-5. ReferencedIdentifierExpression - List of XPath expressions to extract identifier of other Data Entries this entry references. To be able to later find references these need to get filled. The extension will later use them as look up when searching for Data Entries referencing a certain identifier
-6. ParentIdentifierExpression - XPath expression to extract the identifier of the parent of this data entry. Optional as not every data entry has a parent. Finding proper parents allows to display the extensions proper paths to your data entries when finding references.
-7. SubTypeExpression - XPath expression to find a SubType for the specific data entry. All entries found with this parsing description will have the same (Base)Type but can have different SubTypes extracted from XML. (optional)
+### 1. **DataLocationEntries**
 
-## GuidFieldIdentifier
+This section defines a list of locations where your project’s data is stored.  
+Paths can be either **relative** (to your solution file) or **absolute**.
 
-List of string values.<br>
-If on of those string is found in a word in a code file. This word is recognized as possible guid. The code file is than searched for other occurrences of this word and checks if a guid is in the same line. If that is the case this word is interpreted to be that guid.
+#### **Properties:**
+- **Name**: A unique name to identify the data location entry.
+- **Path**: The file path to your data files (can be relative to your solution or absolute).
+- **ExtensionFilters**: A list of file extensions that represent relevant data files.  
+  _(Leaving this empty will include all files, but remember, only XML files are parsed.)_
+- **UsedParsingDescriptions**: A list of parsing descriptions (defined later) that apply to files in this location.
 
-## DataEditorServerUri
+### 2. **DataParsingDescriptions**
 
-String value.<br>
-Uri to connect to via websocket allowing to send commands to your Data Editor. See: Data Editor Connection (todo: add wiki for that)
+Parsing descriptions are key to getting the full benefit of the Data Reference Finder. They specify how to extract and interpret data from your XML files, converting it into a generic **Data Entry** format used internally by the extension.
 
-# Example Configuration
-```
+- **XPath** expressions are used to extract the relevant data from XML files.
+
+#### **Properties:**
+- **Name**: The name of the parsing description, referenced by `UsedParsingDescriptions` in **DataLocationEntries**.
+- **TypeName**: The type of data found with this parsing description.  
+  _(If not provided, the `Name` of the description is used as the type.)_
+- **BaseExpression**: XPath expression that returns an XML node for each data entry in a file.  
+  All other XPath expressions are evaluated from this node to extract additional data.
+- **EntryIdentifierExpression**: XPath expression to extract the unique identifier (GUID or string) of each data entry.  
+  _(To combine multiple strings into one identifier, use the pipe `|` symbol.)_
+- **ReferencedIdentifierExpressions**: A list of XPath expressions to extract identifiers of other entries referenced by this entry.  
+  _(Filling this out allows the extension to find and manage references between data entries.)_
+- **ParentIdentifierExpression**: XPath expression to extract the identifier of the parent entry, if applicable.  
+  _(This is optional, but including it enables the extension to display full hierarchical paths to your data entries.)_
+- **SubTypeExpression**: XPath expression to extract a subtype for the data entry.  
+  _(While all entries will have the same base type, subtypes help differentiate specific entries. This is optional.)_
+
+### 3. **GuidFieldIdentifiers**
+
+A list of string values that indicate potential GUID fields in your code files.
+
+If one of these strings is found in a word in a code file, the word is recognized as a possible GUID. The code file is then searched for other occurrences of this word to check if a GUID is on the same line. If this is the case, the word is interpreted as that GUID.
+
+### 4. **DataEditorServerUri**
+
+A string that defines the URI used to connect to your **Data Editor** via WebSocket, allowing you to send commands to the Data Editor.  
+_(For more information, see the upcoming documentation on Data Editor connections.)_
+
+---
+
+## Example Configuration
+
+```json
 {
   "DataLocationEntries": [
     {
       "Name": "Relative Data Location",
       "Path": "../MyDataFolder/MyDataSubFolder",
-      "ExtensionFilters": [
-        ".xml"
-      ],
-      "UsedParsingDescriptions": [
-        "SimpleParsingDescription",
-        "AdvancedParsingDescription"
-      ]
+      "ExtensionFilters": [".xml"],
+      "UsedParsingDescriptions": ["SimpleParsingDescription", "AdvancedParsingDescription"]
     },
     {
       "Name": "Absolute Data Location",
       "Path": "D:/MyProjectFolder/MyDataFolder",
-      "ExtensionFilters": [
-        ".xml"
-      ],
-      "UsedParsingDescriptions": [
-        "CombinedIdentifierParsingDescription",
-        "RefCombinedIdentifierParsingDescription"
-      ]
+      "ExtensionFilters": [".xml"],
+      "UsedParsingDescriptions": ["CombinedIdentifierParsingDescription", "RefCombinedIdentifierParsingDescription"]
     }
   ],
   "DataParsingDescriptions": [
@@ -82,7 +89,7 @@ Uri to connect to via websocket allowing to send commands to your Data Editor. S
       "ReferencedIdentifierExpressions": [
         "./@reference_guid",
         "./@link_guid",
-        "./@domain_guid",
+        "./@domain_guid"
       ],
       "NameExpression": "./name",
       "ParentIdentifierExpression": "./@parent_guid",
@@ -107,11 +114,10 @@ Uri to connect to via websocket allowing to send commands to your Data Editor. S
       "NameExpression": "./name/@value",
       "ParentNameExpression": "name(..)",
       "SubTypeExpression": "name(..)"
-    },
+    }
   ],
   "GuidFieldIdentifiers": [
     "_guid"
   ],
   "DataEditorServerUri": "ws://localhost:9000"
 }
-```
