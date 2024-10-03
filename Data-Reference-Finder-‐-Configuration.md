@@ -4,13 +4,23 @@ To use the **Data Reference Finder** effectively, you need to create a configura
 Currently, only **XML data parsing** is supported. The configuration file should be written in **JSON format**.
 
 ---
+## Location
+The configuration file is located in a folder named **DataReferenceFinder** which is placed next to your Visual Studio Solution file.  
+The name of the configuration file is **DataReferenceFinderConfig.json**
+
+---
 
 ## Configuration Structure
 
-### 1. **DataLocationEntries**
+### 1. **DataProjectBasePath**
+
+A string that defines the base path of your data project. If you define this you can make the paths of our **DataLocationEntries** relative to this.  
+This path can either be **relative** (to your solution file) or **absolute**.
+
+### 2. **DataLocationEntries**
 
 This section defines a list of locations where your project’s data is stored.  
-Paths can be either **relative** (to your solution file) or **absolute**.
+Paths can be either **relative** (to your **DataProjectBasePath** or if not defined your solution file) or **absolute**.
 
 #### **Properties:**
 - **Name**: A unique name to identify the data location entry.
@@ -19,7 +29,7 @@ Paths can be either **relative** (to your solution file) or **absolute**.
   _(Leaving this empty will include all files, but remember, only XML files are parsed.)_
 - **UsedParsingDescriptions**: A list of parsing descriptions (defined later) that apply to files in this location.
 
-### 2. **DataParsingDescriptions**
+### 3. **DataParsingDescriptions**
 
 Parsing descriptions are key to getting the full benefit of the Data Reference Finder. They specify how to extract and interpret data from your XML files, converting it into a generic **Data Entry** format used internally by the extension.
 
@@ -40,13 +50,13 @@ Parsing descriptions are key to getting the full benefit of the Data Reference F
 - **SubTypeExpression**: XPath expression to extract a subtype for the data entry.  
   _(While all entries will have the same base type, subtypes help differentiate specific entries. This is optional.)_
 
-### 3. **GuidFieldIdentifiers**
+### 4. **GuidFieldIdentifiers**
 
 A list of string values that indicate potential GUID fields in your code files.
 
 If one of these strings is found in a word in a code file, the word is recognized as a possible GUID. The code file is then searched for other occurrences of this word to check if a GUID is on the same line. If this is the case, the word is interpreted as that GUID.
 
-### 4. **DataEditorServerUri**
+### 5. **DataEditorServerUri**
 
 A string that defines the URI used to connect to your **Data Editor** via WebSocket, allowing you to send commands to the Data Editor.  
 _(For more information, see the upcoming documentation on Data Editor connections.)_
@@ -57,10 +67,11 @@ _(For more information, see the upcoming documentation on Data Editor connection
 
 ```json
 {
+  "DataProjectBasePath": "../../DataReferenceFinder_ExampleData/",
   "DataLocationEntries": [
     {
       "Name": "Relative Data Location",
-      "Path": "../MyDataFolder/MyDataSubFolder",
+      "Path": "MyDataFolder/MyDataSubFolder",
       "ExtensionFilters": [".xml"],
       "UsedParsingDescriptions": ["SimpleParsingDescription", "AdvancedParsingDescription"]
     },
