@@ -1,6 +1,6 @@
 # Data Reference Finder
 
-The **Data Reference Finder** is a powerful tool within the GameCodersToolkit Visual Studio extension. It allows you to locate references to code-defined data identifiers stored in your data files (XML format). By configuring the tool, you can extract and analyze data entries for better context-aware reference searching.
+The **Data Reference Finder** is a tool within the GameCodersToolkit Visual Studio extension. It allows you to locate references to code-defined data identifiers stored in your data files (XML format). By configuring the tool, you can extract and analyze data entries for better context-aware reference searching.
 
 > **Note**: Only XML format data is supported for parsing.
 
