@@ -1,7 +1,7 @@
 Welcome to the GameCodersToolkitExtension wiki!
 
 This wiki is meant as a usage description of the Extension and its individual parts.
-Currently the Extension has three different modules:
+Currently the Extension has four different modules:
 
 - Quick Attach
 This simple module adds a optional toolbar to Visual studio which allows to quickly attach to processes containing certain names
@@ -11,3 +11,6 @@ This module allows to define data locations and parsing descriptions which are u
 
 - File Template Creator
 This module allows to create new files based on defined templates and add them with CMake projects easily.
+
+- Auto Data Exposer
+This module allows you to automatically generate metadata code for a selected function. A typical usecase would be the registration of a function to a reflection system or a scripting language.
